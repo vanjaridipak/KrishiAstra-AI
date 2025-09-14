@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KrishiAstra - Advanced AI Farm Management</title>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --success-gradient: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            --warning-gradient: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            --info-gradient: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Animated Background Particles */
+        .bg-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        header {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 900;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .logo::before {
+            content: "🌱";
+            font-size: 2.5rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 1rem;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: var(--glass-bg);
+            color: white;
+            border: 1px solid var(--glass-border);
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav-btn:hover::before {
+            left: 100%;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-btn.active {
+            background: var(--success-gradient);
+            box-shadow: 0 8px 20px rgba(76, 175, 80, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .page {
+            display: none;
+            padding: 3rem 0;
+            min-height: calc(100vh - 120px);
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .hero {
+            text-align: center;
+            color: white;
+            margin-bottom: 4rem;
+            position: relative;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(45deg, #fff, #f0f8ff, #e6f3ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            animation: titleGlow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes titleGlow {
+            from { filter: drop-shadow(0 0 10px rgba(255,255,255,0.5)); }
+            to { filter: drop-shadow(0 0 20px rgba(255,255,255,0.8)); }
+        }
+
+        .hero p {
+            font-size: 1.4rem;
+            opacity: 0.95;
+            margin-bottom: 2rem;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .feature-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 2.5rem;
+            border: 1px solid var(--glass-border);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: rotate 10s linear infinite;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .feature-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        .feature-card h3 {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.8rem;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .input-group input,
+        .input-group select,
+        .input-group textarea {
+            width: 100%;
+            padding: 1rem 1.2rem;
+            border-radius: 15px;
+            border: 2px solid var(--glass-border);
+            background: var(--glass-bg);
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .input-group input:focus,
+        .input-group select:focus,
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 20px rgba(76, 175, 80, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .input-group input::placeholder,
+        .input-group textarea::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .btn {
+            background: var(--success-gradient);
+            color: white;
+            border: none;
+            padding: 1.2rem 2.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 700;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-block;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.6s ease;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(76, 175, 80, 0.4);
+        }
+
+        .result-box {
+            background: var(--glass-bg);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-top: 1.5rem;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(20px);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .chart-container {
+            background: var(--glass-bg);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 1rem 0;
+            height: 350px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(20px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .weather-widget {
+            background: var(--secondary-gradient);
+            border-radius: 25px;
+            padding: 2.5rem;
+            color: white;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(79, 172, 254, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .weather-icon {
+            font-size: 4rem;
+            margin: 1rem 0;
+            animation: weatherFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes weatherFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+        }
+
+        .disease-detection {
+            background: var(--glass-bg);
+            border-radius: 25px;
+            padding: 2.5rem;
+            text-align: center;
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+        }
+
+        .upload-area {
+            border: 3px dashed rgba(255, 255, 255, 0.5);
+            border-radius: 20px;
+            padding: 4rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .upload-area:hover {
+            border-color: #4CAF50;
+            background: rgba(76, 175, 80, 0.1);
+            transform: scale(1.02);
+            box-shadow: 0 10px 30px rgba(76, 175, 80, 0.2);
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: uploadPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes uploadPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .market-price {
+            background: var(--warning-gradient);
+            border-radius: 25px;
+            padding: 2.5rem;
+            color: white;
+            box-shadow: 0 15px 35px rgba(255, 154, 158, 0.3);
+        }
+
+        .price-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .price-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+
+        .price-trend {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .irrigation-control {
+            background: var(--info-gradient);
+            border-radius: 25px;
+            padding: 2.5rem;
+            color: #333;
+            box-shadow: 0 15px 35px rgba(168, 237, 234, 0.3);
+        }
+
+        .sensor-data {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .sensor-card {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .sensor-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .sensor-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 0.5rem 0;
+            color: #2c3e50;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 70px;
+            height: 40px;
+            margin: 1rem;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, #bdc3c7, #95a5a6);
+            transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 40px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 32px;
+            width: 32px;
+            left: 4px;
+            bottom: 4px;
+            background: linear-gradient(45deg, #fff, #f8f9fa);
+            transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 50%;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        input:checked + .slider {
+            background: var(--success-gradient);
+            box-shadow: 0 0 20px rgba(76, 175, 80, 0.3);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(30px);
+        }
+
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 15px;
+            margin: 1rem 0;
+            border-left: 5px solid;
+            backdrop-filter: blur(10px);
+            animation: alertSlide 0.5s ease-out;
+        }
+
+        @keyframes alertSlide {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .alert-success {
+            background: rgba(76, 175, 80, 0.2);
+            border-color: #4CAF50;
+            color: #4CAF50;
+        }
+
+        .alert-warning {
+            background: rgba(255, 193, 7, 0.2);
+            border-color: #FFC107;
+            color: #FFC107;
+        }
+
+        .alert-info {
+            background: rgba(33, 150, 243, 0.2);
+            border-color: #2196F3;
+            color: #2196F3;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--success-gradient);
+            border-radius: 10px;
+            transition: width 1s ease-in-out;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: progressShine 2s infinite;
+        }
+
+        @keyframes progressShine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .metric-card {
+            background: var(--glass-bg);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        }
+
+        .metric-value {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 1rem 0;
+            background: var(--success-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .ai-insights {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 25px;
+            padding: 2.5rem;
+            color: white;
+            margin: 2rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ai-insights::before {
+            content: '🤖';
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 2rem;
+            opacity: 0.3;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 15px;
+            }
+
+            .nav-menu {
+                gap: 0.5rem;
+            }
+
+            .nav-btn {
+                padding: 0.6rem 1rem;
+                font-size: 0.8rem;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero p {
+                font-size: 1.1rem;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .feature-card {
+                padding: 2rem;
+            }
+
+            .sensor-data {
+                grid-template-columns: 1fr;
+            }
+
+            .upload-area {
+                padding: 2rem;
+            }
+        }
+
+        /* Dark mode toggle styles */
+        .theme-toggle {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: white;
+            border-radius: 50px;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Enhanced animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+
+        /* Advanced tooltips */
+        .tooltip {
+            position: relative;
+            cursor: help;
+        }
+
+        .tooltip::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .tooltip:hover::after {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--success-gradient);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 10000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background Particles -->
+    <div class="bg-particles" id="particles"></div>
+
+    <!-- Notification System -->
+    <div id="notification" class="notification"></div>
+
+    <header>
+        <nav class="container">
+            <div class="logo">KrishiAstra AI</div>
+            <ul class="nav-menu">
+                <li><button class="nav-btn active" onclick="showPage('home')">🏠 Dashboard</button></li>
+                <li><button class="nav-btn" onclick="showPage('crop-prediction')">🌾 AI Crop Prediction</button></li>
+                <li><button class="nav-btn" onclick="showPage('disease-detection')">🔬 Disease AI</button></li>
+                <li><button class="nav-btn" onclick="showPage('weather')">🌤 Weather Station</button></li>
+                <li><button class="nav-btn" onclick="showPage('irrigation')">💧 Smart Irrigation</button></li>
+                <li><button class="nav-btn" onclick="showPage('market')">📈 Market Intelligence</button></li>
+                <li><button class="nav-btn" onclick="showPage('analytics')">📊 Advanced Analytics</button></li>
+                <li><button class="nav-btn" onclick="showPage('ai-insights')">🤖 AI Insights</button></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        <!-- Enhanced Dashboard -->
+        <div id="home" class="page active">
+            <div class="hero">
+                <h1>Next-Gen Farm Intelligence</h1>
+                <p>Harness the power of AI, IoT, and Big Data to revolutionize your agricultural operations with precision farming and predictive analytics</p>
+            </div>
+            
+            <!-- Real-time Metrics Dashboard -->
+            <div class="feature-grid">
+                <div class="metric-card">
+                    <h3>🌱 Active Farms</h3>
+                    <div class="metric-value" id="activeFarms">247</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 85%"></div>
+                    </div>
+                    <p>↗ 12% increase this month</p>
+                </div>
+
+                <div class="metric-card">
+                    <h3>📈 Yield Optimization</h3>
+                    <div class="metric-value" id="yieldOptimization">94%</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 94%"></div>
+                    </div>
+                    <p>AI-driven improvements</p>
+                </div>
+
+                <div class="metric-card">
+                    <h3>💧 Water Efficiency</h3>
+                    <div class="metric-value" id="waterEfficiency">78%</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 78%"></div>
+                    </div>
+                    <p>Smart irrigation savings</p>
+                </div>
+
+                <div class="metric-card">
+                    <h3>🔬 Disease Prevention</h3>
+                    <div class="metric-value" id="diseasePrevention">91%</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 91%"></div>
+                    </div>
+                    <p>Early detection success</p>
+                </div>
+            </div>
+
+            <!-- Enhanced Feature Cards -->
+            <div class="feature-grid" style="margin-top: 3rem;">
+                <div class="feature-card fade-in-up">
+                    <h3>🤖 Advanced AI Crop Intelligence</h3>
+                    <p>Multi-layered neural networks analyze soil composition, climate patterns, historical yields, and market trends to provide precision crop recommendations with 94% accuracy.</p>
+                    <div class="alert alert-info">
+                        <strong>AI Status:</strong> 247 active predictions processing
+                    </div>
+                    <button class="btn" onclick="showPage('crop-prediction')">Launch AI Engine</button>
+                </div>
+                
+                <div class="feature-card fade-in-up">
+                    <h3>🔬 Computer Vision Disease Detection</h3>
+                    <p>Deep learning CNN models trained on 500K+ plant images provide instant disease identification, severity assessment, and personalized treatment protocols.</p>
+                    <div class="alert alert-success">
+                        <strong>Model Accuracy:</strong> 97.3% detection rate
+                    </div>
+                    <button class="btn" onclick="showPage('disease-detection')">Start AI Diagnosis</button>
+                </div>
+                
+                <div class="feature-card fade-in-up">
+                    <h3>💧 IoT Smart Irrigation System</h3>
+                    <p>Sensor networks monitor soil moisture, weather forecasts, and plant water stress in real-time. ML algorithms optimize irrigation schedules, reducing water usage by 40% while maximizing crop health.</p>
+                    <div class="alert alert-warning">
+                        <strong>Status:</strong> 156 sensors active, 23 zones automated
+                    </div>
+                    <button class="btn" onclick="showPage('irrigation')">Control Irrigation</button>
+                </div>
+                
+                <div class="feature-card fade-in-up">
+                    <h3>📊 Predictive Analytics Engine</h3>
+                    <p>Big Data analytics process weather patterns, market fluctuations, and agricultural trends to forecast yields, optimize planting schedules, and predict market opportunities.</p>
+                    <div class="alert alert-success">
+                        <strong>Insights:</strong> 89% prediction accuracy over 2 years
+                    </div>
+                    <button class="btn" onclick="showPage('analytics')">View Analytics</button>
+                </div>
+            </div>
+
+            <!-- AI Insights Section -->
+            <div class="ai-insights">
+                <h3>🤖 Today's AI Recommendations</h3>
+                <div class="feature-grid" style="margin-top: 1rem;">
+                    <div>
+                        <h4>📊 Crop Strategy</h4>
+                        <p>Based on current market analysis, consider increasing soybean allocation by 15% for next season - projected 23% higher returns.</p>
+                    </div>
+                    <div>
+                        <h4>🌧 Weather Alert</h4>
+                        <p>Heavy rainfall predicted in 72 hours. Recommend harvesting Zone C wheat and activating drainage systems in low-lying areas.</p>
+                    </div>
+                    <div>
+                        <h4>🔬 Health Monitor</h4>
+                        <p>Early signs of fungal stress detected in Block 7. Preventive treatment recommended within 48 hours to avoid 12% yield loss.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Advanced Crop Prediction -->
+        <div id="crop-prediction" class="page">
+            <div class="hero">
+                <h1>AI-Powered Crop Intelligence</h1>
+                <p>Advanced machine learning algorithms analyze 50+ parameters for optimal crop selection</p>
+            </div>
+            
+            <div class="feature-card">
+                <h3>🌱 Multi-Parameter Crop Analysis System</h3>
+                
+                <div class="feature-grid">
+                    <div>
+                        <div class="input-group">
+                            <label class="tooltip" data-tooltip="Primary soil composition in your field">Soil Type</label>
+                            <select id="soilType">
+                                <option value="">Select soil type</option>
+                                <option value="clay">Clay (High water retention)</option>
+                                <option value="sandy">Sandy (Good drainage)</option>
+                                <option value="loam">Loam (Balanced nutrients)</option>
+                                <option value="silt">Silt (Fine particles)</option>
+                                <option value="peat">Peat (High organic content)</option>
+                                <option value="chalky">Chalky (High pH, alkaline)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label class="tooltip" data-tooltip="Soil acidity/alkalinity level (6.0-7.5 ideal for most crops)">pH Level</label>
+                            <input type="number" id="phLevel" placeholder="Enter pH (4.0-9.0)" min="4" max="9" step="0.1">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label class="tooltip" data-tooltip="Annual precipitation in your region">Rainfall (mm/year)</label>
+                            <input type="number" id="rainfall" placeholder="Annual rainfall (200-3000mm)">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label class="tooltip" data-tooltip="Average growing season temperature">Temperature (°C)</label>
+                            <input type="number" id="temperature" placeholder="Average temperature (5-45°C)">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="input-group">
+                            <label class="tooltip" data-tooltip="Total cultivatable area">Farm Size (acres)</label>
+                            <input type="number" id="farmSize" placeholder="Total farm area">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label class="tooltip" data-tooltip="Available capital for crop investment">Budget (₹)</label>
+                            <input type="number" id="budget" placeholder="Investment budget">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label class="tooltip" data-tooltip="Previous season's primary crop">Previous Crop</label>
+                            <select id="previousCrop">
+                                <option value="">Select previous crop</option>
+                                <option value="wheat">Wheat</option>
+                                <option value="rice">Rice</option>
+                                <option value="corn">Corn</option>
+                                <option value="soybean">Soybean</option>
+                                <option value="cotton">Cotton</option>
+                                <option value="sugarcane">Sugarcane</option>
+                                <option value="pulses">Pulses</option>
+                                <option value="vegetables">Vegetables</option>
+                                <option value="fallow">Fallow Land</option>
+                            </select>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label class="tooltip" data-tooltip="Primary goal for this growing season">Farming Objective</label>
+                            <select id="objective">
+                                <option value="">Select objective</option>
+                                <option value="profit">Maximum Profit</option>
+                                <option value="yield">Maximum Yield</option>
+                                <option value="sustainable">Sustainable Farming</option>
+                                <option value="export">Export Quality</option>
+                                <option value="organic">Organic Farming</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="btn" onclick="runAdvancedPrediction()">🤖 Run AI Analysis</button>
+                
+                <div id="predictionProgress" style="display: none; margin: 2rem 0;">
+                    <h4>🔄 AI Processing...</h4>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                    </div>
+                    <p id="progressText">Initializing neural networks...</p>
+                </div>
+                
+                <div id="cropResults" class="result-box" style="display: none;">
+                    <h4>🎯 AI Crop Recommendations:</h4>
+                    <div id="cropList"></div>
+                    
+                    <div id="detailedAnalysis" style="margin-top: 2rem;">
+                        <h4>📊 Detailed Analysis:</h4>
+                        <div id="analysisData"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Advanced Disease Detection -->
+        <div id="disease-detection" class="page">
+            <div class="hero">
+                <h1>Computer Vision Plant Diagnostics</h1>
+                <p>AI-powered disease detection with 97.3% accuracy using advanced CNN models</p>
+            </div>
+            
+            <div class="disease-detection feature-card">
+                <h3>📸 Upload Plant Image for AI Analysis</h3>
+                
+                <div class="upload-area" onclick="document.getElementById('imageUpload').click()">
+                    <input type="file" id="imageUpload" accept="image/*" style="display: none;" onchange="processImage(this)">
+                    <div class="upload-icon">📷</div>
+                    <h4>Click to upload or drag and drop</h4>
+                    <p>Supported formats: JPG, PNG, HEIC, WebP</p>
+                    <p style="opacity: 0.7;">AI works best with clear, well-lit images of affected plant parts</p>
+                </div>
+                
+                <div id="imagePreview" style="margin: 2rem 0; display: none;">
+                    <h4>📷 Image Analysis Preview:</h4>
+                    <img id="previewImg" style="max-width: 100%; height: 300px; object-fit: cover; border-radius: 15px; border: 2px solid var(--glass-border);">
+                </div>
+                
+                <div id="analysisProgress" style="display: none; margin: 2rem 0;">
+                    <h4>🔬 AI Image Processing...</h4>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="imageProgressFill" style="width: 0%"></div>
+                    </div>
+                    <p id="imageProgressText">Preprocessing image data...</p>
+                </div>
+                
+                <div id="diseaseResults" class="result-box" style="display: none;">
+                    <h4>🔬 AI Diagnosis Results:</h4>
+                    <div id="diagnosisInfo"></div>
+                    
+                    <div id="treatmentPlan" style="margin-top: 2rem;">
+                        <h4>💊 Recommended Treatment Plan:</h4>
+                        <div id="treatmentDetails"></div>
+                    </div>
+                    
+                    <div id="preventionTips" style="margin-top: 2rem;">
+                        <h4>🛡 Prevention Strategies:</h4>
+                        <div id="preventionDetails"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Enhanced Weather Station -->
+        <div id="weather" class="page">
+            <div class="hero">
+                <h1>Advanced Weather Intelligence</h1>
+                <p>Hyper-local weather monitoring with AI-powered agricultural forecasting</p>
+            </div>
+            
+            <div class="feature-grid">
+                <div class="weather-widget">
+                    <h3>🌤 Current Conditions</h3>
+                    <div class="weather-icon">☀️</div>
+                    <div style="font-size: 3rem; margin-bottom: 1rem;" id="currentTemp">28°C</div>
+                    <h4 id="weatherCondition">Partly Cloudy</h4>
+                    <div style="margin-top: 1rem;">
+                        <p>💧 Humidity: <span id="humidity">65%</span></p>
+                        <p>💨 Wind: <span id="windSpeed">12 km/h NW</span></p>
+                        <p>🌡 Feels like: <span id="feelsLike">31°C</span></p>
+                        <p>👁 Visibility: <span id="visibility">10 km</span></p>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <h3>📊 48-Hour Detailed Forecast</h3>
+                    <div class="chart-container">
+                        <canvas id="weatherChart" style="max-height: 300px;"></canvas>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <h3>🌧 Precipitation Analytics</h3>
+                    <div style="text-align: center;">
+                        <div class="metric-value">30%</div>
+                        <p>Rain Probability Next 6 Hours</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 30%"></div>
+                        </div>
+                        <p style="margin-top: 1rem;">Expected: 2-5mm in next 24 hours</p>
+                        <div class="alert alert-success">
+                            ✅ Optimal conditions for field work
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <h3>⚠ Agricultural Alerts</h3>
+                    <div id="weatherAlerts">
+                        <div class="alert alert-info">
+                            🌡 Temperature rising to 35°C+ this weekend
+                        </div>
+                        <div class="alert alert-warning">
+                            🌧 Heavy rainfall expected Tuesday-Wednesday
+                        </div>
+                        <div class="alert alert-success">
+                            🌾 Perfect harvest conditions next 3 days
+                        </div>
+                    </div>
+                    <p style="margin-top: 1rem; opacity: 0.8;">Next update: <span id="nextUpdate">12 minutes</span></p>
+                </div>
+            </div>
+
+            <!-- Detailed Weather Metrics -->
+            <div class="feature-card" style="margin-top: 2rem;">
+                <h3>🌡 Advanced Meteorological Data</h3>
+                <div class="sensor-data">
+                    <div class="sensor-card">
+                        <h4>UV Index</h4>
+                        <div class="sensor-value">7</div>
+                        <p>High - Use protection</p>
+                    </div>
+                    <div class="sensor-card">
+                        <h4>Atmospheric Pressure</h4>
+                        <div class="sensor-value">1013</div>
+                        <p>hPa - Stable</p>
+                    </div>
+                    <div class="sensor-card">
+                        <h4>Dew Point</h4>
+                        <div class="sensor-value">18°C</div>
+                        <p>Moderate humidity</p>
+                    </div>
+                    <div class="sensor-card">
+                        <h4>Soil Temperature</h4>
+                        <div class="sensor-value">24°C</div>
+                        <p>Optimal for growth</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Smart Irrigation Control -->
+        <div id="irrigation" class="page">
+            <div class="hero">
+                <h1>IoT Smart Irrigation Management</h1>
+                <p>AI-driven water optimization with real-time sensor monitoring</p>
+            </div>
+            
+            <div class="irrigation-control">
+                <h3>💧 Irrigation System Dashboard</h3>
+                
+                <div class="sensor-data">
+                    <div class="sensor-card">
+                        <h4>Zone A - Wheat</h4>
+                        <div class="sensor-value" style="color: #e74c3c;">35%</div>
+                        <p>Low Moisture - Action Needed</p>
+                        <div class="alert alert-warning" style="margin-top: 0.5rem; padding: 0.5rem;">
+                            ⚠ Irrigation recommended
+                        </div>
+                    </div>
+                    <div class="sensor-card">
+                        <h4>Zone B - Corn</h4>
+                        <div class="sensor-value" style="color: #27ae60;">72%</div>
+                        <p>Optimal Moisture</p>
+                        <div class="alert alert-success" style="margin-top: 0.5rem; padding: 0.5rem;">
+                            ✅ Healthy conditions
+                        </div>
+                    </div>
+                    <div class="sensor-card">
+                        <h4>Zone C - Vegetables</h4>
+                        <div class="sensor-value" style="color: #f39c12;">58%</div>
+                        <p>Moderate Moisture</p>
+                        <div class="alert alert-info" style="margin-top: 0.5rem; padding: 0.5rem;">
+                            ℹ Monitor closely
+                        </div>
+                    </div>
+                    <div class="sensor-card">
+                        <h4>Water Flow Rate</h4>
+                        <div class="sensor-value" style="color: #3498db;">18L/min</div>
+                        <p>Currently Active</p>
+                    </div>
+                </div>
+                
+                <!-- Enhanced Control Panel -->
+                <div style="margin: 2rem 0; background: rgba(255,255,255,0.1); padding: 2rem; border-radius: 15px;">
+                    <h4>🎛 Automated Zone Control</h4>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-top: 1rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; background: rgba(255,255,255,0.1); border-radius: 10px;">
+                            <div>
+                                <strong>Zone A Irrigation</strong>
+                                <p style="opacity: 0.8;">Auto-schedule: Every 6 hours</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" onchange="toggleIrrigation('A', this)">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; background: rgba(255,255,255,0.1); border-radius: 10px;">
+                            <div>
+                                <strong>Zone B Irrigation</strong>
+                                <p style="opacity: 0.8;">Auto-schedule: Every 8 hours</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked onchange="toggleIrrigation('B', this)">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; background: rgba(255,255,255,0.1); border-radius: 10px;">
+                            <div>
+                                <strong>Zone C Irrigation</strong>
+                                <p style="opacity: 0.8;">Auto-schedule: Every 4 hours</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" onchange="toggleIrrigation('C', this)">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <button class="btn" onclick="scheduleIrrigation()">📅 Schedule Smart Irrigation</button>
+                    <button class="btn" onclick="emergencyIrrigation()">🚨 Emergency Irrigation</button>
+                    <button class="btn" onclick="optimizeWaterUsage()">💧 Optimize Water Usage</button>
+                </div>
+            </div>
+
+            <!-- Water Usage Analytics -->
+            <div class="feature-card" style="margin-top: 2rem;">
+                <h3>📊 Water Usage Analytics</h3>
+                <div class="chart-container">
+                    <div style="text-align: center;">
+                        <h4>Weekly Water Consumption</h4>
+                        <div class="metric-value">2,847L</div>
+                        <p>15% reduction from last week</p>
+                        <div class="progress-bar" style="margin: 1rem auto; max-width: 300px;">
+                            <div class="progress-fill" style="width: 85%"></div>
+                        </div>
+                        <p style="color: #27ae60;">🌱 Efficiency improved by AI optimization</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Market Intelligence -->
+        <div id="market" class="page">
+            <div class="hero">
+                <h1>Market Intelligence Platform</h1>
+                <p>Real-time price tracking with AI-powered market trend analysis</p>
+            </div>
+            
+            <div class="feature-grid">
+                <div class="market-price">
+                    <h3>📈 Live Market Prices</h3>
+                    <div class="price-item">
+                        <div>
+                            <strong>🌾 Wheat</strong>
+                            <div class="price-trend" style="color: #27ae60;">↗ +2.3% today</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <strong>₹2,150/quintal</strong>
+                            <div style="font-size: 0.9rem;">Best: Kharif Market</div>
+                        </div>
+                    </div>
+                    <div class="price-item">
+                        <div>
+                            <strong>🌽 Corn</strong>
+                            <div class="price-trend" style="color: #e74c3c;">↘ -1.2% today</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <strong>₹1,890/quintal</strong>
+                            <div style="font-size: 0.9rem;">Best: Central Mandi</div>
+                        </div>
+                    </div>
+                    <div class="price-item">
+                        <div>
+                            <strong>🍚 Rice</strong>
+                            <div class="price-trend" style="color: #27ae60;">↗ +4.1% today</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <strong>₹3,200/quintal</strong>
+                            <div style="font-size: 0.9rem;">Best: Premium Grade</div>
+                        </div>
+                    </div>
+                    <div class="price-item">
+                        <div>
+                            <strong>🥔 Potato</strong>
+                            <div class="price-trend" style="color: #f39c12;">→ Stable</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <strong>₹1,250/quintal</strong>
+                            <div style="font-size: 0.9rem;">Best: Local Market</div>
+                        </div>
+                    </div>
+                    <div class="price-item">
+                        <div>
+                            <strong>🧅 Onion</strong>
+                            <div class="price-trend" style="color: #27ae60;">↗ +8.7% today</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <strong>₹980/quintal</strong>
+                            <div style="font-size: 0.9rem;">Best: Wholesale Hub</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <h3>📊 Price Trend Analysis</h3>
+                    <div class="chart-container">
+                        <div style="text-align: center;">
+                            <h4>30-Day Price Movement</h4>
+                            <canvas id="priceChart" style="max-height: 250px;"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <h3>🤖 AI Market Insights</h3>
+                    <div class="alert alert-success">
+                        <strong>🎯 Optimal Selling Window:</strong> Rice prices expected to peak in 7-10 days
+                    </div>
+                    <div class="alert alert-warning">
+                        <strong>⚠ Price Alert:</strong> Corn prices may drop 5-8% next week due to harvest surplus
+                    </div>
+                    <div class="alert alert-info">
+                        <strong>💡 Market Opportunity:</strong> High demand for organic vegetables in metro markets
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <h3>🌍 Global Market Impact</h3>
+                    <div style="text-align: center;">
+                        <h4>Export Opportunities</h4>
+                        <div class="sensor-data">
+                            <div class="sensor-card">
+                                <h4>Basmati Rice</h4>
+                                <div class="sensor-value" style="color: #27ae60;">+23%</div>
+                                <p>Export demand up</p>
+                            </div>
+                            <div class="sensor-card">
+                                <h4>Organic Wheat</h4>
+                                <div class="sensor-value" style="color: #3498db;">+15%</div>
+                                <p>Premium pricing</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Advanced Analytics -->
+        <div id="analytics" class="page">
+            <div class="hero">
+                <h1>Advanced Farm Analytics</h1>
+                <p>Comprehensive insights powered by Big Data and Machine Learning</p>
+            </div>
+            
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>📊 Yield Performance Analysis</h3>
+                    <div class="chart-container">
+                        <div style="text-align: center;">
+                            <h4>Multi-Season Yield Comparison</h4>
+                            <canvas id="yieldChart" style="max-height: 280px;"></canvas>
+                            <div style="margin-top: 1rem;">
+                                <div class="alert alert-success">
+                                    📈 Average yield increase: 18% over 2 years
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="metric-card">
+                    <h3>💰 Revenue Analytics</h3>
+                    <div class="metric-value">₹3,25,000</div>
+                    <p style="margin-bottom: 1rem;">This Quarter Revenue</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 78%"></div>
+                    </div>
+                    <div style="margin-top: 1rem;">
+                        <div class="alert alert-success">
+                            ↗ +22% from last quarter
+                        </div>
+                        <p style="opacity: 0.8;">Projected annual: ₹12.8L</p>
+                    </div>
+                </div>
+                
+                <div class="metric-card">
+                    <h3>🌱 Crop Health Index</h3>
+                    <div class="metric-value">92%</div>
+                    <p style="margin-bottom: 1rem;">Overall Health Score</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 92%"></div>
+                    </div>
+                    <div style="margin-top: 1rem;">
+                        <div class="alert alert-success">
+                            Excellent Condition
+                        </div>
+                        <p style="opacity: 0.8;">Above industry average</p>
+                    </div>
+                </div>
+                
+                <div class="metric-card">
+                    <h3>💧 Resource Efficiency</h3>
+                    <div class="metric-value">85%</div>
+                    <p style="margin-bottom: 1rem;">Water Use Efficiency</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 85%"></div>
+                    </div>
+                    <div style="margin-top: 1rem;">
+                        <div class="alert alert-info">
+                            Saved 2,340L this week
+                        </div>
+                        <p style="opacity: 0.8;">25% improvement vs baseline</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Analytics Dashboard -->
+            <div class="feature-card" style="margin-top: 2rem;">
+                <h3>🔬 Predictive Analytics Dashboard</h3>
+                <div class="feature-grid">
+                    <div>
+                        <h4>📈 Yield Forecasting</h4>
+                        <div class="chart-container" style="height: 200px;">
+                            <div style="text-align: center; padding: 2rem;">
+                                <div class="metric-value" style="font-size: 2rem;">+18%</div>
+                                <p>Predicted yield increase next season</p>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 88%"></div>
+                                </div>
+                                <p style="opacity: 0.8; margin-top: 1rem;">Confidence: 88%</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4>💸 Cost Optimization</h4>
+                        <div class="chart-container" style="height: 200px;">
+                            <div style="text-align: center; padding: 2rem;">
+                                <div class="metric-value" style="font-size: 2rem;">-12%</div>
+                                <p>Potential cost reduction identified</p>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 76%"></div>
+                                </div>
+                                <p style="opacity: 0.8; margin-top: 1rem;">Through smart resource allocation</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Insights Hub -->
+        <div id="ai-insights" class="page">
+            <div class="hero">
+                <h1>AI Insights Command Center</h1>
+                <p>Advanced artificial intelligence providing actionable farming intelligence</p>
+            </div>
+
+            <div class="ai-insights">
+                <h3>🤖 Real-time AI Recommendations</h3>
+                <div id="aiRecommendations" class="feature-grid">
+                    <!-- AI recommendations will be populated here -->
+                </div>
+            </div>
+
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>🧠 Machine Learning Models</h3>
+                    <div class="sensor-data">
+                        <div class="sensor-card">
+                            <h4>Crop Predictor</h4>
+                            <div class="sensor-value" style="color: #27ae60;">94.2%</div>
+                            <p>Accuracy Rate</p>
+                        </div>
+                        <div class="sensor-card">
+                            <h4>Disease Detector</h4>
+                            <div class="sensor-value" style="color: #27ae60;">97.3%</div>
+                            <p>Detection Rate</p>
+                        </div>
+                        <div class="sensor-card">
+                            <h4>Price Predictor</h4>
+                            <div class="sensor-value" style="color: #3498db;">89.7%</div>
+                            <p>Forecast Accuracy</p>
+                        </div>
+                        <div class="sensor-card">
+                            <h4>Weather Model</h4>
+                            <div class="sensor-value" style="color: #f39c12;">91.5%</div>
+                            <p>Prediction Rate</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <h3>📊 Data Processing Status</h3>
+                    <div class="alert alert-success">
+                        <strong>Real-time Data Streams:</strong> 247 sensors active
+                    </div>
+                    <div class="alert alert-info">
+                        <strong>Daily Predictions:</strong> 1,847 crop recommendations generated
+                    </div>
+                    <div class="alert alert-warning">
+                        <strong>Model Updates:</strong> Neural networks retrained every 6 hours
+                    </div>
+                    <div style="margin-top: 1rem;">
+                        <h4>🔄 Processing Queue</h4>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 73%"></div>
+                        </div>
+                        <p style="opacity: 0.8;">156 analysis jobs in queue</p>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <h3>🎯 Personalized AI Assistant</h3>
+                    <div style="background: rgba(255,255,255,0.1); padding: 1.5rem; border-radius: 15px; margin: 1rem 0;">
+                        <h4>💬 Ask AgriBot Anything</h4>
+                        <div class="input-group">
+                            <textarea id="aiQuery" placeholder="Ask me about crop optimization, disease prevention, market trends..." rows="3"></textarea>
+                        </div>
+                        <button class="btn" onclick="queryAI()">🤖 Get AI Answer</button>
+                        <div id="aiResponse" class="result-box" style="display: none; margin-top: 1rem;">
+                            <!-- AI responses will appear here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+
+       // Advanced JavaScript functionality for Krushi Astra Agricultural Management System
+
+// Global variables
+let currentPage = 'home';
+let aiModels = {
+    cropPredictor: 94.2,
+    diseaseDetector: 97.3,
+    pricePredictor: 89.7,
+    weatherModel: 91.5
+};
+
+let sensorData = {
+    soilMoisture: 65,
+    temperature: 28,
+    humidity: 72,
+    lightIntensity: 85
+};
+
+let cropDatabase = {
+    rice: { profit: 85, water: 'high', soil: ['clay'], pH: [5.5, 7.0], temp: [20, 35] },
+    wheat: { profit: 75, water: 'medium', soil: ['loam', 'clay'], pH: [6.0, 7.5], temp: [15, 25] },
+    corn: { profit: 90, water: 'medium', soil: ['loam', 'sandy'], pH: [5.8, 7.0], temp: [18, 30] },
+    soybean: { profit: 95, water: 'low', soil: ['loam', 'sandy'], pH: [6.0, 7.0], temp: [20, 30] },
+    cotton: { profit: 88, water: 'high', soil: ['clay', 'loam'], pH: [5.8, 8.0], temp: [21, 35] },
+    sugarcane: { profit: 92, water: 'very high', soil: ['loam'], pH: [6.5, 7.5], temp: [20, 35] },
+    pulses: { profit: 70, water: 'low', soil: ['sandy', 'loam'], pH: [6.0, 7.5], temp: [15, 30] },
+    vegetables: { profit: 100, water: 'medium', soil: ['loam'], pH: [6.0, 7.0], temp: [15, 35] }
+};
+
+let diseaseDatabase = [
+    {
+        name: 'Bacterial Leaf Blight',
+        confidence: 94.7,
+        severity: 'Moderate',
+        treatment: 'Apply copper-based bactericide (Streptomycin sulfate 500 ppm) every 7-10 days. Improve field drainage and avoid overhead irrigation.',
+        prevention: 'Use disease-resistant varieties, maintain proper plant spacing, and ensure good field sanitation.',
+        urgency: 'Medium',
+        cost: '₹150-200 per acre'
+    },
+    {
+        name: 'Powdery Mildew',
+        confidence: 89.2,
+        severity: 'Mild',
+        treatment: 'Spray sulfur-based fungicide (0.2% solution) or potassium bicarbonate. Ensure adequate air circulation around plants.',
+        prevention: 'Avoid overcrowding, water at soil level, and remove infected plant debris.',
+        urgency: 'Low',
+        cost: '₹80-120 per acre'
+    },
+    {
+        name: 'Healthy Plant',
+        confidence: 91.8,
+        severity: 'None',
+        treatment: 'No treatment required. Continue current maintenance practice
